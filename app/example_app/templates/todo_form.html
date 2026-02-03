@@ -1,58 +1,57 @@
-{% extends "base.html" %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <link rel="stylesheet" href="{% static 'example_app/styles.css' %}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>Todo List</h1>
+            <p>Track your tasks and mark them complete.</p>
+        </header>
 
-{% block title %}
-Defang Todos
-{% endblock title %}
+        <section class="card">
+            <h2>Add a todo</h2>
+            <form method="post" class="todo-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit">Add</button>
+            </form>
+        </section>
 
-{% block content %}
-<div class="container">
-    <h1 class="is-size-1 has-text-weight-bold">Defang Todos</h1>
-    <form method="post" class="box is-flex is-flex-direction-column" style="gap: 20px;">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div>
-            <button type="submit" class="button is-primary">Submit</button>
-        </div>
-    </form>
-</div>
-<div class="container mt-4">
-    <h2 class="is-size-2 has-text-weight-bold">Current Todos</h2>
-    <ul class="is-flex is-flex-direction-column" style="gap: 20px;">
-        {% for todo in todos %}
-        <li class="box">
-            <div class="is-size-4 mb-2">
-                {% if todo.completed %}
-                <span class="icon has-text-success">
-                    <i class="fas fa-check"></i>
-                </span>
-                {% else %}
-                <span class="icon has-text-danger">
-                    <i class="fas fa-times"></i>
-                </span>
-                {% endif %}
-                
-                {{ todo.title }}
-            </div>
-            <div class="columns">
-                <form method="post" action="{% url 'example_app:toggle_todo' todo.id %}" class="column is-3">
-                    {% csrf_token %}
-                    <input type="hidden" name="todo_id" value="{{ todo.id }}">
-                    <button type="submit" class="button {% if todo.completed %}is-warning{% else %}is-success{% endif %}">
-                        {% if todo.completed %}
-                        Mark as Incomplete
-                        {% else %}
-                        Mark as Complete
-                        {% endif %}
-                    </button>
-                </form>
-                <form method="post" action="{% url 'example_app:delete_todo' todo.id %}" class="column is-3">
-                    {% csrf_token %}
-                    <input type="hidden" name="todo_id" value="{{ todo.id }}">
-                    <button type="submit" class="button is-danger">Delete</button>
-                </form>
-            </div>
-        </li>
-        {% endfor %}
-    </ul>
-</div>
-{% endblock content %}
+        <section class="card">
+            <h2>Your todos</h2>
+            {% if todos %}
+                <ul class="todo-list">
+                    {% for todo in todos %}
+                        <li class="todo-item {% if todo.completed %}completed{% endif %}">
+                            <div>
+                                <strong>{{ todo.title }}</strong>
+                                <span class="todo-date">Created {{ todo.created_at|date:"M j, Y" }}</span>
+                            </div>
+                            <div class="todo-actions">
+                                <form method="post" action="{% url 'example_app:toggle_todo' todo.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit">
+                                        {% if todo.completed %}Mark incomplete{% else %}Mark complete{% endif %}
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'example_app:delete_todo' todo.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="danger">Delete</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">No todos yet. Add one above to get started.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
